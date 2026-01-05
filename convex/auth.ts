@@ -14,6 +14,7 @@ export const authComponent = createClient<DataModel>(components.betterAuth);
 export const createAuth = (ctx: GenericCtx<DataModel>) => {
     return betterAuth({
         baseURL: siteUrl,
+        secret: process.env.BETTER_AUTH_SECRET || "development-secret-please-change-in-production-min-32-chars-long",
         database: authComponent.adapter(ctx),
         // Configure simple, non-verified email/password to get started
         emailAndPassword: {
@@ -31,6 +32,11 @@ export const createAuth = (ctx: GenericCtx<DataModel>) => {
 export const getCurrentUser = query({
     args: {},
     handler: async (ctx) => {
-        return authComponent.getAuthUser(ctx);
+        try {
+            return await authComponent.getAuthUser(ctx);
+        } catch (error) {
+            // Return null if unauthenticated instead of throwing
+            return null;
+        }
     },
 });
